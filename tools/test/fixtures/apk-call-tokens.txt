@@ -1236,6 +1236,7 @@ batterystate
 fingerprint
 link_info
 relay_name
+session_type
 # --- section 4: names the dictionary carries as Java constants, not as literals ---
 type
 id

@@ -477,6 +477,53 @@ namespace ProtocolTests
         }
 
         /// <summary>
+        /// The `enc` attributes the APK writes (`F3f.A09`): `session_type` for post-quantum
+        /// sessions, `mediatype` for the media the key opens, and `duration` for how long it
+        /// runs. A key that carries none of them is the classic offer; a key that carries them
+        /// is the one the current client sends.
+        /// </summary>
+        [Test]
+        public static void AnEncNodeCarriesTheSessionTypeAndMediaTypeTheApkWrites()
+        {
+            var audio = new List<CallAudio> { new CallAudio { Codec = "opus", Rate = 16000 } };
+            var key = new CallKeyPayload
+            {
+                Type = "msg",
+                Version = 2,
+                Ciphertext = new byte[] { 1, 2, 3 },
+                SessionType = "pq",
+                MediaType = "audio",
+                Duration = 30
+            };
+
+            BinaryNode offer = CallSignaling.Offer(CallId, Peer, audio, null,
+                new List<CallKeyPayload> { key }, null).Children()[0];
+
+            BinaryNode enc = offer.Child("enc");
+            Assert.AreEqual("pq", enc.Attrs["session_type"],
+                "the APK writes session_type=pq for post-quantum sessions");
+            Assert.AreEqual("audio", enc.Attrs["mediatype"],
+                "the media the key opens");
+            Assert.AreEqual("30", enc.Attrs["duration"],
+                "how long the media runs");
+        }
+
+        /// <summary>
+        /// The `enc` types the APK maps (`F3f.A06`): `otsk`, `msg`, `pkmsg`, `skmsg`,
+        /// `frskmsg`, `msmsg`. The client names each one rather than guessing at the wire.
+        /// </summary>
+        [Test]
+        public static void TheEncTypesMatchTheApkMapping()
+        {
+            Assert.AreEqual("otsk", CallKeyExchange.OneTimeSymmetricKeyType);
+            Assert.AreEqual("msg", CallKeyExchange.EstablishedType);
+            Assert.AreEqual("pkmsg", CallKeyExchange.PreKeyType);
+            Assert.AreEqual("skmsg", CallKeyExchange.SenderKeyType);
+            Assert.AreEqual("frskmsg", CallKeyExchange.FastRetrySenderKeyType);
+            Assert.AreEqual("msmsg", CallKeyExchange.MessageSecretType);
+        }
+
+        /// <summary>
         /// The offer the server routes: `call-creator` on the verb, and the children in the
         /// order the reconstructions pin - narrow audio, wide audio, net, capability,
         /// destination with its candidates, the keys, then `encopt`. A mis-ordered offer is

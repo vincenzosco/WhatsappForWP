@@ -664,6 +664,18 @@ namespace WhatsappApp.Protocol.Client
         public int Version;
         public uint RetryCount;
         public byte[] Ciphertext;
+
+        /// <summary>The key schedule: `"pq"` for post-quantum, or null for the classic one.
+        /// Written as `session_type` by the APK's `F3f.A09`.</summary>
+        public string SessionType;
+
+        /// <summary>The media this key opens: `"audio"`, `"video"`, or null.
+        /// Written as `mediatype` by the APK's `F3f.A09`.</summary>
+        public string MediaType;
+
+        /// <summary>How long the media runs, or -1 when the offer carries no duration.
+        /// Written as `duration` by the APK's `F3f.A09`.</summary>
+        public int Duration = -1;
     }
 
     /// <summary>
@@ -1983,6 +1995,10 @@ namespace WhatsappApp.Protocol.Client
                 node.Attrs.Add("type", key.Type ?? "msg");
                 node.Attrs.Add("v", Number(key.Version <= 0 ? 2 : key.Version));
                 if (key.RetryCount != 0) node.Attrs.Add("count", Number(key.RetryCount));
+                // The APK's `F3f.A09` writes `session_type="pq"` for post-quantum sessions.
+                if (key.SessionType != null) node.Attrs.Add("session_type", key.SessionType);
+                if (key.MediaType != null) node.Attrs.Add("mediatype", key.MediaType);
+                if (key.Duration >= 0) node.Attrs.Add("duration", Number(key.Duration));
                 node.Content = key.Ciphertext;
                 children.Add(node);
             }

@@ -73,6 +73,18 @@ namespace WhatsappApp.Protocol.Client
         /// </summary>
         public const string PreKeyType = "pkmsg";
 
+        /// <summary>The `enc` type of a one-time symmetric key (`otsk` in the APK's `F3f.A06`).</summary>
+        public const string OneTimeSymmetricKeyType = "otsk";
+
+        /// <summary>The `enc` type of a sender key message (`skmsg` in the APK's `F3f.A06`).</summary>
+        public const string SenderKeyType = "skmsg";
+
+        /// <summary>The `enc` type of a fast-retry sender key message (`frskmsg` in the APK's `F3f.A06`).</summary>
+        public const string FastRetrySenderKeyType = "frskmsg";
+
+        /// <summary>The `enc` type of a message secret message (`msmsg` in the APK's `F3f.A06`).</summary>
+        public const string MessageSecretType = "msmsg";
+
         /// <summary>A fresh call key: the 32 bytes the media engine is handed.</summary>
         public static byte[] NewCallKey(IRandomSource random)
         {
