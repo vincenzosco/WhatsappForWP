@@ -36,8 +36,11 @@ namespace WhatsappApp.Services
             if (known.Length == 0) return said;
             if (said.Length == 0) return known;
 
-            // Both exist: prefer what the phone knows, unless it is only an address.
-            return LooksLikeAddress(known) ? said : known;
+            // Both exist: prefer what the phone knows, unless it is only an address and the
+            // post brought a real name of its own. Two addresses are the same person spelled
+            // differently, and the resolved one carries the full number.
+            if (LooksLikeAddress(known) && !LooksLikeAddress(said)) return said;
+            return known;
         }
 
         /// <summary>

@@ -16,6 +16,9 @@ namespace WhatsappApp.Services
         private static ProgressIndicator _indicator;
         private static bool _started;
 
+        /// <summary>How far along message sync is, 0-100. Negative when no sync is running.</summary>
+        public static int SyncPercent = -1;
+
         public static void Start(PhoneApplicationFrame frame)
         {
             if (frame == null) return;
@@ -35,6 +38,12 @@ namespace WhatsappApp.Services
                 LoadingActivity.Changed += OnActivityChanged;
                 _started = true;
             }
+
+            // The sync percentage is read from the data layer when it moves, so the tray
+            // label shows "Loading 45%" while the history arrives and plain "Loading" for
+            // every other activity.
+            DataService data = DataService.Instance;
+            if (data != null) data.SyncProgressChanged += OnSyncProgress;
 
             Refresh();
         }
@@ -80,6 +89,13 @@ namespace WhatsappApp.Services
             Refresh();
         }
 
+        private static void OnSyncProgress(object sender, EventArgs e)
+        {
+            DataService data = DataService.Instance;
+            SyncPercent = data != null && data.SyncInProgress ? data.SyncPercent : -1;
+            Refresh();
+        }
+
         private static void AttachToCurrentPage()
         {
             PhoneApplicationFrame frame;
@@ -97,6 +113,18 @@ namespace WhatsappApp.Services
 
             SystemTray.SetProgressIndicator(page, indicator);
             indicator.IsVisible = LoadingActivity.IsActive;
+
+            if (SyncPercent >= 0 && SyncPercent <= 100)
+            {
+                indicator.Text = Loc.Get("LoadingIndicator_SyncProgress", "Loading") + " " + SyncPercent + "%";
+                indicator.IsIndeterminate = false;
+                indicator.Value = SyncPercent / 100.0;
+            }
+            else
+            {
+                indicator.Text = Loc.Get("LoadingIndicator_Loading", "Loading");
+                indicator.IsIndeterminate = true;
+            }
         }
     }
 }

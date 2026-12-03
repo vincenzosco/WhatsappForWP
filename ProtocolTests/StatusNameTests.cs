@@ -53,6 +53,15 @@ namespace ProtocolTests
             Assert.AreEqual("Rosalba", StatusName.Choose("", "Rosalba"));
         }
 
+        /// <summary>When both names are addresses, the resolved one wins: it carries the full number.</summary>
+        [Test]
+        public static void TwoAddressesPreferTheResolvedOne()
+        {
+            Assert.AreEqual("+393892672185",
+                StatusName.Choose("+393892672185", "+39\u2219\u2219\u2219\u2219\u2219\u2219\u2219\u221985"),
+                "the full number beats a masked one; both are addresses");
+        }
+
         /// <summary>The shapes that are addresses, and the ones that are words.</summary>
         [Test]
         public static void OnlyAnAddressLooksLikeAnAddress()

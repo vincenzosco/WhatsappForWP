@@ -115,6 +115,21 @@ test('chat opening and awaited data retrieval hold shared activity leases', () =
   assert.match(avatar, /RequestAvatarAsync\(id, true\)/);
 });
 
+test('avatar enrichment does not hold a loading lease', () => {
+  const avatar = source('WhatsappApp/Services/AvatarEnricher.cs');
+  assert.doesNotMatch(avatar, /LoadingActivity\.Begin/,
+    'avatar fetches are background work; they must not keep the SystemTray spinning');
+});
+
+test('the SystemTray label carries message sync progress', () => {
+  const indicator = source('WhatsappApp/Services/LoadingIndicator.cs');
+  const data = source('WhatsappApp/Services/DataService.cs');
+  assert.match(indicator, /SyncPercent/,
+    'the indicator exposes the sync percentage');
+  assert.match(indicator, /SyncProgressChanged/,
+    'the indicator follows the data layer sync progress');
+});
+
 test('VoIP loading covers setup and DTLS handshake, not ringing or active calls', () => {
   const data = source('WhatsappApp/Services/DataService.cs');
   const native = source('WhatsappApp/Services/NativeConnection.cs');
