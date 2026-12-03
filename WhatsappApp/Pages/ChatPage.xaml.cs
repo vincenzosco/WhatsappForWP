@@ -728,12 +728,14 @@ namespace WhatsappApp.Pages
                 MessagePlaceholderText.Visibility = string.IsNullOrEmpty(MessageTextBox.Text)
                     ? Visibility.Visible : Visibility.Collapsed;
             }
-            // The mic sits left of the box while it is empty and stands down the
-            // moment there is text: the reference composer shows it only then.
+            // The mic sits right of the box while it is empty and swaps to the
+            // send arrow the moment there is text: the XAP's RightButton does
+            // the same, and both glyphs live in the same column.
             if (_recording != null && !_recording.IsRecording)
             {
-                RecordButton.Visibility = string.IsNullOrEmpty(MessageTextBox.Text)
-                    ? Visibility.Visible : Visibility.Collapsed;
+                bool hasText = !string.IsNullOrEmpty(MessageTextBox.Text);
+                RecordButton.Visibility = hasText ? Visibility.Collapsed : Visibility.Visible;
+                SendButton.Visibility = hasText ? Visibility.Visible : Visibility.Collapsed;
             }
             string text = (MessageTextBox.Text ?? "").Trim();
             if (text.Length == 0) { StopTyping(); return; }
@@ -2908,6 +2910,7 @@ namespace WhatsappApp.Pages
             RecordTimerText.Text = "0:00";
             RecordingBar.Visibility = Visibility.Visible;
             RecordButton.Visibility = Visibility.Collapsed;
+            SendButton.Visibility = Visibility.Collapsed;
             StopRecordButton.Visibility = Visibility.Visible;
             StartRecordTimer();
         }
@@ -3024,7 +3027,9 @@ namespace WhatsappApp.Pages
         {
             StopRecordTimer();
             RecordingBar.Visibility = Visibility.Collapsed;
-            RecordButton.Visibility = Visibility.Visible;
+            bool hasText = !string.IsNullOrEmpty(MessageTextBox.Text);
+            RecordButton.Visibility = hasText ? Visibility.Collapsed : Visibility.Visible;
+            SendButton.Visibility = hasText ? Visibility.Visible : Visibility.Collapsed;
             StopRecordButton.Visibility = Visibility.Collapsed;
         }
 

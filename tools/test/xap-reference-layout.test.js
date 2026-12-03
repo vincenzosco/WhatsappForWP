@@ -101,29 +101,28 @@ test('the attach media panel stays above the native chat app bar', () => {
   // The reference sizes a tile as (min(w,h) - 48 * zoom - 2 * gap) / 3.
   assert.match(chatCode, /48\s*\*[\s\S]{0,40}?\/\s*3/,
     'the tile size follows the XAP AttachPanel.ButtonSize formula');
-  assert.match(chat, /<shell:ApplicationBar x:Name="ChatAppBar"[^>]*>[\s\S]*?<shell:ApplicationBarIconButton x:Name="SendButton"/);
+  assert.match(chat, /<Button x:Name="SendButton"/,
+    'send is inline in the input bar, not in the application bar');
   assert.doesNotMatch(chat, /<Grid Grid\.Row="4" Background="#FF171717" MinHeight="64">/);
   assert.match(chat, /<shell:ApplicationBarIconButton x:Name="CallHeaderButton"[^>]*IsEnabled="False"/);
   assert.match(chatCode, /_callHeaderButton\.IsEnabled = !GroupDirectory\.IsGroup\(contact\.Id\);/);
 });
 
 test('the composer sits on the 64 px line of the bar, flush to the right edge', () => {
-  // The reference: the microphone has no circle and the same 64 px square as a
-  // circle of the bar, the field fills the rest of the line to the screen edge, and
-  // the tail hangs under that corner.
   assert.match(chat, /<!-- Input row[\s\S]{0,400}?<Grid Grid\.Row="1" MinHeight="64">/,
     'the composer line is 64 px at rest and may grow with the text');
 
   const record = named(chat, 'RecordButton');
   assert.match(record, /Width="64" Height="64"/);
   assert.match(record, /Margin="0"/);
-  assert.match(chat, /x:Name="RecordButton"[\s\S]{0,400}?inputbar-mic\.png"[^>]*Width="26" Height="26"/);
+  assert.match(chat, /x:Name="RecordButton"[\s\S]{0,500}?inputbar-mic\.png"[^>]*Width="26" Height="26"/);
 
   const bubble = named(chat, 'InputBubble');
-  assert.match(bubble, /Margin="0,8,0,8"/, 'the field is inset 8 px above and below, and flush on both sides');
+  assert.match(bubble, /Margin="0,8,64,8"/,
+    'the field is inset 8 px above and below, with room for the right buttons');
 
-  const tail = /<Path Fill="#FFCCCCCC" Width="10" Height="8"[\s\S]{0,200}?Margin="0,0,0,0"/.exec(chat);
-  assert.ok(tail, 'the tail hangs at the right edge, under the field');
+  const tail = /<Path Fill="#FFCCCCCC" Width="10" Height="8"[\s\S]{0,200}?Margin="0,0,56,0"/.exec(chat);
+  assert.ok(tail, 'the tail hangs near the right edge, clear of the buttons');
 });
 
 test('the home ring bar remains shared while chat uses the native app bar', () => {
@@ -138,6 +137,7 @@ test('the home ring bar remains shared while chat uses the native app bar', () =
   assert.doesNotMatch(chat, /x:Key="(?:AppBar|Overflow|ChatBar)\w*Style"/, 'nor does the chat');
 
   assert.match(home, /x:Name="MoreButton" Style="\{StaticResource OverflowButtonStyle\}"/);
-  assert.match(chat, /<shell:ApplicationBar x:Name="ChatAppBar"[^>]*>[\s\S]*?<shell:ApplicationBarIconButton x:Name="SendButton"/);
+  assert.match(chat, /<Button x:Name="SendButton"/,
+    'send is inline in the input bar');
   assert.doesNotMatch(chat, /x:Name="(?:SendButton|MoreButton)" Style="\{StaticResource (?:AppBar|Overflow)ButtonStyle\}"/);
 });

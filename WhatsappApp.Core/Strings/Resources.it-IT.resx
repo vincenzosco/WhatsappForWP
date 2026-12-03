@@ -193,17 +193,8 @@
   <data name="ChatPage_DeleteMessagesAppBarButton.Text" xml:space="preserve">
     <value>Elimina</value>
   </data>
-  <data name="ChatPage_SendAppBarButton.Text" xml:space="preserve">
-    <value>Invia</value>
-  </data>
-  <data name="ChatPage_AttachAppBarButton.Text" xml:space="preserve">
-    <value>Allega</value>
-  </data>
   <data name="ChatPage_CallAppBarButton.Text" xml:space="preserve">
     <value>Chiama</value>
-  </data>
-  <data name="ChatPage_EmojiAppBarButton.Text" xml:space="preserve">
-    <value>Emoji</value>
   </data>
   <data name="NewChat_Title" xml:space="preserve">
     <value>Nuova chat</value>
@@ -674,6 +665,9 @@
     <value>Chiudi</value>
   </data>
   <data name="LoadingIndicator_Loading" xml:space="preserve">
+    <value>Caricamento</value>
+  </data>
+  <data name="LoadingIndicator_SyncProgress" xml:space="preserve">
     <value>Caricamento</value>
   </data>
   <data name="Call_Start" xml:space="preserve">

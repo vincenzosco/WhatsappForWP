@@ -22,8 +22,6 @@ test('chat composer follows the four-column XAP layout with the active action at
   const input = namedElement(xaml, 'MessageTextBox');
   const send = namedElement(xaml, 'SendButton');
   const emoji = namedElement(xaml, 'SmileyButton');
-  // The row carries the bar's 64 px height now, so the marker finds it and the
-  // declared height is part of the contract pinned by xap-reference-layout.
   const inputRow = /<!-- Input row[\s\S]{0,400}?<Grid Grid\.Row="1" MinHeight="64">/.exec(xaml);
   assert.ok(inputRow, 'the composer row is the 64 px line under the conversation');
   const inputRowStart = inputRow.index + inputRow[0].indexOf('<Grid');
@@ -36,13 +34,14 @@ test('chat composer follows the four-column XAP layout with the active action at
   const definitions = inputPanel.slice(definitionsStart, definitionsEnd);
   const columns = definitions.match(/<ColumnDefinition\s+Width="([^"]+)"\s*\/>/g) || [];
   assert.deepStrictEqual(columns.map((entry) => /Width="([^"]+)"/.exec(entry)[1]),
-    ['Auto', 'Auto', '*'], 'composer has the current recording, mention, and text columns');
-  assert.ok(record.includes('Grid.Column="0"'));
-  assert.ok(attach.includes('Grid.Column') === false);
-  assert.ok(input.includes('Grid.Column="1"') === false);
-  assert.ok(emoji.includes('Grid.Column') === false);
-  assert.ok(send.includes('Grid.Column') === false);
-  assert.match(code, /RecordButton\.Visibility = string\.IsNullOrEmpty\(MessageTextBox\.Text\)[\s\S]*?Visibility\.Collapsed/);
+    ['Auto', '*', 'Auto', 'Auto'], 'composer has the XAP four-column layout');
+  assert.ok(attach.includes('Grid.Column="0"'), 'attach sits in the leftmost column');
+  assert.match(inputPanel, /<Grid Grid\.Column="1" Grid\.ColumnSpan="3">[\s\S]*?MessageTextBox/,
+    'the text field fills the middle behind the buttons');
+  assert.ok(record.includes('Grid.Column="3"'), 'the active action is at the right');
+  assert.ok(send.includes('Grid.Column="3"'), 'send swaps into the same right column');
+  assert.ok(emoji.includes('Grid.Column="2"'), 'emoji sits between the field and the action');
+  assert.match(code, /RecordButton\.Visibility = hasText[\s\S]*?Visibility\.Collapsed/);
 });
 
 test('chat contextual actions use the native bar and selection controls report unavailable operations truthfully', () => {

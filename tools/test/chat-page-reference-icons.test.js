@@ -57,7 +57,7 @@ test('supported chat actions render the original XAP icon artwork', () => {
 test('the unsupported emoji panel is not implied by changing the existing button', () => {
   const smiley = buttonMarkup('SmileyButton');
   assert.match(smiley, /Click="SmileyButton_Click"/);
-  assert.match(smiley, /IconUri="\/Assets\/Reference\/ThemeDark\/inputbar-emoji\.png"/);
+  assert.match(smiley, /inputbar-emoji\.png/);
   assert.match(CODE, /private void SmileyButton_Click[\s\S]*MessageTextBox\.Focus\(\)/);
   assert.match(XAML, /<InputScopeName NameValue="Chat"\s*\/>/);
 });

@@ -213,6 +213,29 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+
+            <!-- The borderless button the XAP's chat input bar uses for its attach,
+                 emoji and send/microphone buttons: no chrome at all, just the icon. -->
+            <Style x:Key="BorderlessButton" TargetType="ButtonBase">
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ButtonBase">
+                            <Border x:Name="ButtonBackground" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0"
+                                    Background="{TemplateBinding Background}" Margin="0">
+                                <ContentControl x:Name="ContentContainer" Foreground="{TemplateBinding Foreground}"
+                                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                Padding="{TemplateBinding Padding}"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 

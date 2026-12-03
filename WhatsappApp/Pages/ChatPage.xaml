@@ -34,10 +34,7 @@
              ellipses, so nothing has to be decoded to show it, and it is stopped
              (not just hidden) the moment the bubble goes away. -->
         <shell:ApplicationBar x:Name="ChatAppBar" x:Key="ChatApplicationBar" IsMenuEnabled="True">
-            <shell:ApplicationBarIconButton x:Name="SendButton" x:Uid="ChatPage_SendAppBarButton" IconUri="/Assets/Reference/ThemeDark/inputbar-send.png" Text="Send" Click="SendButton_Click"/>
-            <shell:ApplicationBarIconButton x:Name="AttachButton" x:Uid="ChatPage_AttachAppBarButton" IconUri="/Assets/Reference/ThemeDark/inputbar-attach.png" Text="Attach" Click="AttachButton_Click"/>
             <shell:ApplicationBarIconButton x:Name="CallHeaderButton" x:Uid="ChatPage_CallAppBarButton" IconUri="/Assets/Reference/ThemeDark/phone-solid.png" Text="Call" IsEnabled="False" Click="CallHeaderButton_Click"/>
-            <shell:ApplicationBarIconButton x:Name="SmileyButton" x:Uid="ChatPage_EmojiAppBarButton" IconUri="/Assets/Reference/ThemeDark/inputbar-emoji.png" Text="Emoji" Click="SmileyButton_Click"/>
             <shell:ApplicationBar.MenuItems>
                 <shell:ApplicationBarMenuItem x:Name="ContactInfoAppBarMenuItem" x:Uid="ChatPage_ContactInfoMenu" Text="Contact info" Click="ContactInfoAppBarMenuItem_Click"/>
                 <shell:ApplicationBarMenuItem x:Name="SelectMessagesAppBarMenuItem" x:Uid="ChatPage_SelectMessagesAppBarMenuItem" Text="Select messages" Click="SelectMessagesAppBarMenuItem_Click"/>
@@ -830,60 +827,35 @@
                            Foreground="#FFE0E8E8" FontSize="13"/>
             </Grid>
 
-            <!-- Input row: the 64 px line of the bar below, so the microphone's centre
-                 sits on the same line as the centres of the circles, and the field fills
-                 the width to the right edge with its tail hanging under that corner. -->
+            <!-- Input row: the XAP's four-column input bar. Attach on the left,
+                 the text field filling the width behind the buttons, and emoji
+                 plus send/microphone on the right. The buttons reuse the same
+                 icons the application bar carries and the same BorderlessButton
+                 style the XAP declares in app.xaml. -->
             <Grid Grid.Row="1" MinHeight="64">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <!-- The microphone owns the same 64 px square as a circle of the bar:
-                     its centre then lines up with theirs, and the glyph is the
-                     reference's 26 px microphone with no circle around it. -->
-                <Button x:Name="RecordButton" Grid.Column="0"
-                        Background="Transparent"
+                <!-- Attach: the paperclip the XAP puts on the left of the bar,
+                     here as a BorderlessButton with the icon the app already ships. -->
+                <Button x:Name="AttachButton" Grid.Column="0"
+                        Style="{StaticResource BorderlessButton}"
                         MinWidth="0" MinHeight="0"
-                        Width="64" Height="64" BorderThickness="0" Padding="0"
+                        Width="64" Height="64" Padding="0"
                         Margin="0"
-                        Click="RecordButton_Click">
-                    <Image Source="/Assets/Reference/ThemeDark/inputbar-mic.png"
+                        VerticalAlignment="Bottom"
+                        Click="AttachButton_Click">
+                    <Image Source="/Assets/Reference/ThemeDark/inputbar-attach.png"
                            Width="26" Height="26" Stretch="Uniform"
-                           RenderTransformOrigin="0.156,0.038"/>
+                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Button>
-                <Button x:Name="StopRecordButton" Grid.Column="0"
-                        Background="Transparent"
-                        MinWidth="0" MinHeight="0"
-                        Width="64" Height="64" BorderThickness="0" Padding="0"
-                        Margin="0"
-                        Visibility="Collapsed"
-                        Click="StopRecordButton_Click">
-                    <Path Fill="#FFE53935" Width="20" Height="20">
-                        <!-- IconStop -->
-                        <Path.Data>
-                            <PathGeometry>
-                                <PathGeometry.Figures>
-                                    <PathFigure StartPoint="6,6" IsClosed="True">
-                                        <PathFigure.Segments>
-                                            <PolyLineSegment Points="18,6 18,18 6,18"/>
-                                        </PathFigure.Segments>
-                                    </PathFigure>
-                                </PathGeometry.Figures>
-                            </PathGeometry>
-                        </Path.Data>
-                    </Path>
-                </Button>
-                <Button x:Name="MentionButton" Grid.Column="1"
-                        Background="Transparent"
-                        MinWidth="0" MinHeight="0"
-                        Width="40" Height="64" BorderThickness="0" Padding="0"
-                        Margin="0" Visibility="Collapsed"
-                        Content="@" FontSize="20" Foreground="White"
-                        Click="MentionButton_Click"/>
-
-                <Grid Grid.Column="2">
-                    <Border x:Name="InputBubble" Margin="0,8,0,8" Background="#FFCCCCCC" CornerRadius="0">
+                <!-- The text field fills columns 1 through 3 so the buttons sit
+                     over its right end, as the XAP's TextBoxContainer does. -->
+                <Grid Grid.Column="1" Grid.ColumnSpan="3">
+                    <Border x:Name="InputBubble" Margin="0,8,64,8" Background="#FFCCCCCC" CornerRadius="0">
                         <Grid>
                             <TextBlock x:Name="MessagePlaceholderText"
                                Text=""
@@ -905,11 +877,6 @@
                          AcceptsReturn="False"
                          TextChanged="MessageTextBox_TextChanged"
                          Foreground="#FF333333">
-                                <!-- The scope is what puts the emoji key on the keyboard: Windows
-                         Phone 8.1 shows the smiley next to the space bar only for `Chat`,
-                         and with it the keyboard turns a typed `:)` into the emoji it has.
-                         Without the scope the composer was a plain text box, so the one
-                         keyboard everybody types on offered neither. -->
                                 <TextBox.InputScope>
                                     <InputScope>
                                         <InputScope.Names>
@@ -924,7 +891,7 @@
                      end of the speech-shaped input box. -->
                     <Path Fill="#FFCCCCCC" Width="10" Height="8"
                       HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                      Margin="0,0,0,0" IsHitTestVisible="False">
+                      Margin="0,0,56,0" IsHitTestVisible="False">
                         <!-- IconBubbleTail -->
                         <Path.Data>
                             <PathGeometry>
@@ -939,7 +906,75 @@
                         </Path.Data>
                     </Path>
                 </Grid>
-
+                <!-- The emoji button, the XAP's second button from the right,
+                     with the smiley icon the app already ships in the app bar. -->
+                <Button x:Name="SmileyButton" Grid.Column="2"
+                        Style="{StaticResource BorderlessButton}"
+                        MinWidth="0" MinHeight="0"
+                        Width="56" Height="64" Padding="0"
+                        Margin="0"
+                        VerticalAlignment="Bottom"
+                        Click="SmileyButton_Click">
+                    <Image Source="/Assets/Reference/ThemeDark/inputbar-emoji.png"
+                           Width="26" Height="26" Stretch="Uniform"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Button>
+                <!-- The rightmost button: send when the field has text,
+                     microphone when it is empty. The two glyphs swap in
+                     MessageTextBox_TextChanged. -->
+                <Button x:Name="RecordButton" Grid.Column="3"
+                        Style="{StaticResource BorderlessButton}"
+                        MinWidth="0" MinHeight="0"
+                        Width="64" Height="64" Padding="0"
+                        Margin="0"
+                        VerticalAlignment="Bottom"
+                        Click="RecordButton_Click">
+                    <Image Source="/Assets/Reference/ThemeDark/inputbar-mic.png"
+                           Width="26" Height="26" Stretch="Uniform"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Button>
+                <Button x:Name="SendButton" Grid.Column="3"
+                        Style="{StaticResource BorderlessButton}"
+                        MinWidth="0" MinHeight="0"
+                        Width="64" Height="64" Padding="0"
+                        Margin="0"
+                        Visibility="Collapsed"
+                        VerticalAlignment="Bottom"
+                        Click="SendButton_Click">
+                    <Image Source="/Assets/Reference/ThemeDark/inputbar-send.png"
+                           Width="26" Height="26" Stretch="Uniform"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Button>
+                <Button x:Name="StopRecordButton" Grid.Column="3"
+                        Style="{StaticResource BorderlessButton}"
+                        MinWidth="0" MinHeight="0"
+                        Width="64" Height="64" Padding="0"
+                        Margin="0"
+                        Visibility="Collapsed"
+                        VerticalAlignment="Bottom"
+                        Click="StopRecordButton_Click">
+                    <Path Fill="#FFE53935" Width="20" Height="20">
+                        <!-- IconStop -->
+                        <Path.Data>
+                            <PathGeometry>
+                                <PathGeometry.Figures>
+                                    <PathFigure StartPoint="6,6" IsClosed="True">
+                                        <PathFigure.Segments>
+                                            <PolyLineSegment Points="18,6 18,18 6,18"/>
+                                        </PathFigure.Segments>
+                                    </PathFigure>
+                                </PathGeometry.Figures>
+                            </PathGeometry>
+                        </Path.Data>
+                    </Path>
+                </Button>
+                <Button x:Name="MentionButton" Grid.Column="2"
+                        Style="{StaticResource BorderlessButton}"
+                        MinWidth="0" MinHeight="0"
+                        Width="40" Height="64" Padding="0"
+                        Margin="0" Visibility="Collapsed"
+                        Content="@" FontSize="20" Foreground="White"
+                        Click="MentionButton_Click"/>
             </Grid>
 
         </Grid>
