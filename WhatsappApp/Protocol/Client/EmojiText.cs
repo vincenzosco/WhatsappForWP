@@ -123,12 +123,13 @@ namespace WhatsappApp.Protocol.Client
             { 0x1F9E1, "\u2764\uFE0F" }, // orange heart -> red heart
             { 0x1F9E4, "\u270B" },       // gloves -> raised hand
             { 0x1F5A4, "\u2764\uFE0F" }, // black heart -> red heart
-            { 0x1F90E, "\U0001F49C" },   // brown heart -> purple heart
+            { 0x1F499, "\u2764\uFE0F" }, // blue heart -> red heart
+            { 0x1F90E, "\u2764\uFE0F" },   // brown heart -> red heart
             { 0x1FAC0, "\u2764\uFE0F" }, // anatomical heart -> red heart
             { 0x1FAC2, "\U0001F450" },   // hugging -> open hands
-            { 0x1FA75, "\U0001F499" },   // light blue heart -> blue heart
-            { 0x1FA76, "\U0001F499" },   // grey heart -> blue heart
-            { 0x1FA77, "\U0001F497" },   // pink heart -> growing heart
+            { 0x1FA75, "\u2764\uFE0F" },   // light blue heart -> red heart
+            { 0x1FA76, "\u2764\uFE0F" },   // grey heart -> red heart
+            { 0x1FA77, "\u2764\uFE0F" },   // pink heart -> red heart
             { 0x1FAF0, "\U0001F44C" },   // crossed fingers -> ok hand
             { 0x1FAF1, "\U0001F450" },   // hands, 14.0 and 15.0
             { 0x1FAF2, "\U0001F450" },

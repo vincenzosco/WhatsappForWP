@@ -2500,9 +2500,16 @@ namespace WhatsappApp.Services
                 if (!message.IsGroup && !string.IsNullOrEmpty(message.SenderName)
                     && SavedNameFor(message.ChatId) == null)
                 {
-                    if (contact.Name != message.SenderName)
+                    // The push name is a name, but the protobuf history censors it to
+                    // `+39\u2219\u2219\u2219\u2219\u2219\u2219\u2219\u221985`. When both are
+                    // addresses, the resolved one is the complete number: the masked
+                    // one says `\u2219` where digits should be. `StatusName.Choose` keeps
+                    // the complete number when the other is censored.
+                    string best = StatusName.Choose(
+                        DisplayNameForJid(message.ChatId), message.SenderName);
+                    if (contact.Name != best)
                     {
-                        contact.Name = message.SenderName;
+                        contact.Name = best;
                         contact.Initials = InitialsFor(contact.Name);
                     }
                 }
