@@ -536,12 +536,18 @@ namespace WhatsappApp
         }
 
         /// <summary>
-        /// The app is in front again: check the connection and say we are available. Guarded
-        /// owns any failure, so this method only describes the happy path.
+        /// The app is in front again: check the connection, ask for the messages that piled
+        /// up while it was suspended, and say we are available. Guarded owns any failure, so
+        /// this method only describes the happy path.
         /// </summary>
         private static async Task ResumeAsync()
         {
             if (!await NativeConnection.Instance.CheckAsync()) return;
+
+            // The socket answered, but the messages that arrived while WP8.1 had this
+            // process frozen are still queued at the server. Asking for the backlog is what
+            // brings them; without it the list keeps showing the rows it already had.
+            await NativeConnection.Instance.AskForBacklogAsync();
             await NativeConnection.Instance.SendPresenceAsync("available");
         }
 

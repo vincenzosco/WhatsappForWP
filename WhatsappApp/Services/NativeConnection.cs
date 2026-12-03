@@ -3156,6 +3156,25 @@ namespace WhatsappApp.Services
         }
 
         /// <summary>
+        /// Ask the server for the messages this phone missed while it was suspended.
+        ///
+        /// WP8.1 freezes the process when the app is backgrounded: the socket stays open but
+        /// nothing reads it, and the server queues what arrives. A resume that only pings
+        /// proves the socket is alive and never asks for the queue, so the list stays on
+        /// what it had - "le chat non si aggiornano". Sending `offline_batch` is what the
+        /// answer to `offline_preview` is; the server treats a proactive one the same way.
+        /// </summary>
+        public async Task AskForBacklogAsync()
+        {
+            NativeSession session = _session;
+            if (session == null || !session.IsOpen) return;
+
+            await session.SendAsync(ClientState.OfflineBatch());
+            Diag.Ok("native: asked the server for " + ClientState.OfflineBatchCount
+                + " message(s) of the backlog (the app came back)");
+        }
+
+        /// <summary>
         /// How long a resume waits for the answer to its ping. Shorter than the keep-alive's
         /// ceiling: the app has just come back and a person is looking at a list that has not
         /// changed, so a connection that does not answer promptly is one to replace rather
