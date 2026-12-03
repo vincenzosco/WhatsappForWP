@@ -118,18 +118,18 @@ namespace WhatsappApp.Protocol.Client
 
             // Hearts, hands and people.
             { 0x1F90C, "\U0001F44C" },   // pinched fingers -> ok hand
-            { 0x1F90D, "\u2764\uFE0F" }, // white heart -> red heart
+            { 0x1F90D, "\u2764\uFE0F\U0001F525" }, // white heart -> heart on fire
             { 0x1F91D, "\U0001F450" },   // handshake -> open hands
-            { 0x1F9E1, "\u2764\uFE0F" }, // orange heart -> red heart
+            { 0x1F9E1, "\u2764\uFE0F\U0001F525" }, // orange heart -> heart on fire
             { 0x1F9E4, "\u270B" },       // gloves -> raised hand
-            { 0x1F5A4, "\u2764\uFE0F" }, // black heart -> red heart
-            { 0x1F499, "\u2764\uFE0F" }, // blue heart -> red heart
-            { 0x1F90E, "\u2764\uFE0F" },   // brown heart -> red heart
-            { 0x1FAC0, "\u2764\uFE0F" }, // anatomical heart -> red heart
+            { 0x1F5A4, "\u2764\uFE0F\U0001F525" }, // black heart -> heart on fire
+            { 0x1F499, "\u2764\uFE0F\U0001F525" }, // blue heart -> heart on fire
+            { 0x1F90E, "\u2764\uFE0F\U0001F525" },   // brown heart -> heart on fire
+            { 0x1FAC0, "\u2764\uFE0F\U0001F525" }, // anatomical heart -> heart on fire
             { 0x1FAC2, "\U0001F450" },   // hugging -> open hands
-            { 0x1FA75, "\u2764\uFE0F" },   // light blue heart -> red heart
-            { 0x1FA76, "\u2764\uFE0F" },   // grey heart -> red heart
-            { 0x1FA77, "\u2764\uFE0F" },   // pink heart -> red heart
+            { 0x1FA75, "\u2764\uFE0F\U0001F525" },   // light blue heart -> heart on fire
+            { 0x1FA76, "\u2764\uFE0F\U0001F525" },   // grey heart -> heart on fire
+            { 0x1FA77, "\u2764\uFE0F\U0001F525" },   // pink heart -> heart on fire
             { 0x1FAF0, "\U0001F44C" },   // crossed fingers -> ok hand
             { 0x1FAF1, "\U0001F450" },   // hands, 14.0 and 15.0
             { 0x1FAF2, "\U0001F450" },

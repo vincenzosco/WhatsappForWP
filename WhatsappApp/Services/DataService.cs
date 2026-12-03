@@ -2674,7 +2674,11 @@ namespace WhatsappApp.Services
             if (string.IsNullOrEmpty(name)) name = message.SenderName;
             if (string.IsNullOrEmpty(name)) name = NameCache.Book.NameFor(message.ChatId);
             if (string.IsNullOrEmpty(name)) name = DisplayNameForJid(message.ChatId);
-            return name;
+
+            // The push name from the protobuf history is censored to `+39\u2219\u2219\u2219\u2219\u2219\u2219\u2219\u221985`;
+            // the resolved one is `+393892672185`. When both are addresses the
+            // resolved one carries the full number, and `StatusName.Choose` picks it.
+            return StatusName.Choose(DisplayNameForJid(message.ChatId), name);
         }
 
         /// <summary>

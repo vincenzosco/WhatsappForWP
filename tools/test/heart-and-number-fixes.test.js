@@ -11,6 +11,9 @@ const source = (relative) => {
   return fs.readFileSync(file, 'utf8');
 };
 
+const bs = String.fromCharCode(0x5c);
+const heartOnFire = bs + 'u2764' + bs + 'uFE0F' + bs + 'U0001F525';
+
 test('the live message name path uses the resolved address, not the masked one', () => {
   const dataService = source('WhatsappApp/Services/DataService.cs');
   // The masked number from the protobuf history is `+39∙∙∙∙∙∙∙∙85`; the
@@ -19,12 +22,20 @@ test('the live message name path uses the resolved address, not the masked one',
   assert.match(dataService, /StatusName\.Choose\(\s*DisplayNameForJid\(message\.ChatId\), message\.SenderName\)/);
 });
 
-test('the heart emoji mapping sends every heart to the red one', () => {
+test('the heart emoji mapping sends every heart to heart on fire', () => {
   const emoji = source('WhatsappApp/Protocol/Client/EmojiText.cs');
-  // The user's contact name has a heart that WP8.1 must draw as the red
-  // heart (U+2764 U+FE0F), not as a blue or light blue one.
-  const bs = String.fromCharCode(0x5c);
-  assert.ok(emoji.includes('0x1F499, "' + bs + 'u2764' + bs + 'uFE0F"'), 'blue heart maps to red');
-  assert.ok(emoji.includes('0x1FA75, "' + bs + 'u2764' + bs + 'uFE0F"'), 'light blue heart maps to red');
-  assert.ok(emoji.includes('0x1F90E, "' + bs + 'u2764' + bs + 'uFE0F"'), 'brown heart maps to red');
+  // The contact's name has a heart on fire (❤️‍🔥). WP8.1 cannot draw the ZWJ
+  // sequence as one glyph, but the mapping keeps the fire alongside the heart.
+  assert.ok(emoji.includes('0x1F499, "' + heartOnFire + '"'), 'blue heart maps to heart on fire');
+  assert.ok(emoji.includes('0x1FA75, "' + heartOnFire + '"'), 'light blue heart maps to heart on fire');
+  assert.ok(emoji.includes('0x1F90E, "' + heartOnFire + '"'), 'brown heart maps to heart on fire');
+});
+
+test('the row name goes through StatusName.Choose so the masked number loses', () => {
+  const dataService = source('WhatsappApp/Services/DataService.cs');
+  // The protobuf history censors the push name to +39...85. NameFor must
+  // resolve it through StatusName.Choose so the full number wins.
+  const nameFor = dataService.indexOf('private string NameFor');
+  const chooseInNameFor = dataService.indexOf('StatusName.Choose', nameFor);
+  assert.ok(nameFor > 0 && chooseInNameFor > 0, 'NameFor calls StatusName.Choose');
 });
