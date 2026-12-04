@@ -15,10 +15,25 @@ test('the row preview is the newest message, not the last one in the list', () =
   const dataService = source('WhatsappApp/Services/DataService.cs');
   // The history conversation carries its messages in protobuf order, which is not
   // time order. The preview must pick the one with the greatest timestamp, or the
-  // list shows an old line under the newest date.
-  assert.match(dataService, /one\.Timestamp > latest\.Timestamp/);
+  // list shows an old line under the newest date. On a tie it keeps the later one:
+  // a burst in one second is newest at the end, and all-zero stamps fall to the last.
+  assert.match(dataService, /one\.Timestamp >= latest\.Timestamp/);
   assert.doesNotMatch(dataService,
     /row\.Messages\[row\.Messages\.Count - 1\]\.Text/);
+});
+
+test('the conversation preview beats the one the row carried', () => {
+  const dataService = source('WhatsappApp/Services/DataService.cs');
+  // The native row keeps its own copy of the messages, which can lag the live ones
+  // this session added. Copying the row words back wrote an old line under the new
+  // date every thirty seconds. When the conversation holds messages, its newest is
+  // the preview; the row words are only a fallback when it holds none.
+  const apply = dataService.indexOf('private void ApplyChat(');
+  const refresh = dataService.indexOf('RefreshPreview(message.ChatId);', apply);
+  assert.ok(apply > 0 && refresh > 0,
+    'ApplyChat re-derives the preview from the conversation, not the row');
+  assert.match(dataService,
+    /if \(_chatMessages\.TryGetValue\(message\.ChatId, out held\) && held\.Count > 0\)/);
 });
 
 test('a chat the server archived is hidden from the list', () => {

@@ -1174,7 +1174,7 @@ namespace WhatsappApp.Services
             {
                 HistoryMessage one = row.Messages[j];
                 if (one == null) continue;
-                if (latest == null || one.Timestamp > latest.Timestamp) latest = one;
+                if (latest == null || one.Timestamp >= latest.Timestamp) latest = one;
             }
             if (latest != null) message.Text = latest.Text;
 
@@ -2781,6 +2781,15 @@ namespace WhatsappApp.Services
                 if (message.IsIncoming)
                     contact.LastIncomingMessage = message.Text;
             }
+
+            // The preview the conversation actually holds wins over the one the row
+            // carried. A row's message list can lag the live ones this session added - the
+            // native list keeps its own copy - and copying its words back wrote old lines
+            // under the new date every thirty seconds. When the conversation has messages,
+            // its newest is the preview; when it has none, the row's words above stand.
+            ObservableCollection<ChatMessage> held;
+            if (_chatMessages.TryGetValue(message.ChatId, out held) && held.Count > 0)
+                RefreshPreview(message.ChatId);
 
             // The profile picture. When the row carries it, the bytes are also kept
             // on the phone: at the next opening the list has a face before the sync
@@ -4571,7 +4580,7 @@ namespace WhatsappApp.Services
             {
                 HistoryMessage one = row.Messages[j];
                 if (one == null) continue;
-                if (latest == null || one.Timestamp > latest.Timestamp) latest = one;
+                if (latest == null || one.Timestamp >= latest.Timestamp) latest = one;
             }
             if (latest != null) message.Text = latest.Text;
 
