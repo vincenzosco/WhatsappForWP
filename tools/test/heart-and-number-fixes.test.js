@@ -12,7 +12,8 @@ const source = (relative) => {
 };
 
 const bs = String.fromCharCode(0x5c);
-const heartOnFire = bs + 'u2764' + bs + 'uFE0F' + bs + 'U0001F525';
+const redHeart = bs + 'u2764' + bs + 'uFE0F';
+const heartOnFire = redHeart + bs + 'U0001F525';
 
 test('the live message name path uses the resolved address, not the masked one', () => {
   const dataService = source('WhatsappApp/Services/DataService.cs');
@@ -22,13 +23,16 @@ test('the live message name path uses the resolved address, not the masked one',
   assert.match(dataService, /StatusName\.Choose\(\s*DisplayNameForJid\(message\.ChatId\), message\.SenderName\)/);
 });
 
-test('the heart emoji mapping sends every heart to heart on fire', () => {
+test('the heart emoji mapping sends every heart to one red heart', () => {
   const emoji = source('WhatsappApp/Protocol/Client/EmojiText.cs');
-  // The contact's name has a heart on fire (❤️‍🔥). WP8.1 cannot draw the ZWJ
-  // sequence as one glyph, but the mapping keeps the fire alongside the heart.
-  assert.ok(emoji.includes('0x1F499, "' + heartOnFire + '"'), 'blue heart maps to heart on fire');
-  assert.ok(emoji.includes('0x1FA75, "' + heartOnFire + '"'), 'light blue heart maps to heart on fire');
-  assert.ok(emoji.includes('0x1F90E, "' + heartOnFire + '"'), 'brown heart maps to heart on fire');
+  // A heart on fire (❤️‍🔥) is one emoji to a person, but WP8.1 cannot draw the ZWJ
+  // sequence as one glyph: it splits into heart plus fire, two separate emoji on the
+  // row. So every heart becomes a single red heart - one glyph, nothing to split.
+  assert.ok(emoji.includes('0x1F499, "' + redHeart + '"'), 'blue heart maps to one red heart');
+  assert.ok(emoji.includes('0x1FA75, "' + redHeart + '"'), 'light blue heart maps to one red heart');
+  assert.ok(emoji.includes('0x1F90E, "' + redHeart + '"'), 'brown heart maps to one red heart');
+  // No mapping leaves the fire behind the heart: that is the two-glyph split the row showed.
+  assert.ok(!emoji.includes('"' + heartOnFire + '"'), 'no heart maps to heart plus fire');
 });
 
 test('the row name goes through StatusName.Choose so the masked number loses', () => {

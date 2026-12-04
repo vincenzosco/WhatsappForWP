@@ -37,8 +37,12 @@ namespace ProtocolTests
         [Test]
         public static void TheNewestEmojiBecomeTheOlderOnes()
         {
-            Assert.AreEqual("Benny\u2764\uFE0F\U0001F525", EmojiText.Compatible("Benny\U0001FA75"),
-                "the light blue heart of 15.0 has no glyph here; the heart on fire this phone draws as heart plus fire");
+            Assert.AreEqual("Benny\u2764\uFE0F", EmojiText.Compatible("Benny\U0001FA75"),
+                "the light blue heart of 15.0 has no glyph here; a heart is one red heart, because this font");
+            // cannot draw the heart on fire of 13.0 as one glyph - it splits into heart plus fire,
+            // two separate emoji, which is what the row must not show.
+            Assert.AreEqual("Marty\u2764\uFE0F", EmojiText.Compatible("Marty\U0001F499"),
+                "the blue heart of 6.0 is here but the row wants one red heart, not two emoji");
 
             Assert.AreEqual("robotica\U0001F4AA\U0001F4AA\U0001F463",
                 EmojiText.Compatible("robotica\U0001F9BE\U0001F9BE\U0001F9BF"));
