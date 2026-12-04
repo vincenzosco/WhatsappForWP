@@ -331,6 +331,14 @@ namespace WhatsappApp.Services
             // (see RestoreRowsFromTheirTailsAsync).
             await RestoreRowsFromTheirTailsAsync();
 
+            // The cache and the tails can each hold the same conversation under its other
+            // spelling - a `@lid` whose number this phone learned after the row was written.
+            // Folding here is what keeps a duplicate from being drawn before the first
+            // refresh (thirty seconds later) gets around to it.
+            FoldDuplicateChats();
+            NameDuplicateRows();
+            SortContacts();
+
             PublishBadge();
 
             // And the tiles this phone has on Start are drawn again from what the copy says.
@@ -1158,7 +1166,17 @@ namespace WhatsappApp.Services
             // list and the copy written back to disk does not carry the wrong date forward.
             if (!ActivityTime.IsSane(message.Timestamp, DateTime.Now)) message.Timestamp = DateTime.MinValue;
 
-            if (row.Messages.Count > 0) message.Text = row.Messages[row.Messages.Count - 1].Text;
+            // The row's messages are not in time order: the protobuf carries them as they
+            // come, so the last one is not the newest. The preview is the newest one's words
+            // - picking the last wrote an old line under the newest date.
+            HistoryMessage latest = null;
+            for (int j = 0; j < row.Messages.Count; j++)
+            {
+                HistoryMessage one = row.Messages[j];
+                if (one == null) continue;
+                if (latest == null || one.Timestamp > latest.Timestamp) latest = one;
+            }
+            if (latest != null) message.Text = latest.Text;
 
             ApplyChat(message);
         }
@@ -4526,6 +4544,13 @@ namespace WhatsappApp.Services
             if (string.IsNullOrEmpty(chatId)) return false;
             if (IsNotAConversation(chatId)) return false;
 
+            // WhatsApp's own archived flag, from the conversation list the server sends:
+            // a chat archived on another device was still drawn here because nothing read
+            // the bit. The row is hidden before it is applied, so the archived chat never
+            // reaches the list.
+            ChatPreferences.SetArchived(chatId, row.Archived);
+            if (row.Archived) return false;
+
             var message = new ChatMessage();
             message.ChatId = chatId;
             message.SenderName = row.Name;
@@ -4537,7 +4562,18 @@ namespace WhatsappApp.Services
             message.Timestamp = at > 0 ? Moment(at) : DateTime.MinValue;
             if (!ActivityTime.IsSane(message.Timestamp, DateTime.Now)) message.Timestamp = DateTime.MinValue;
 
-            if (row.Messages.Count > 0) message.Text = row.Messages[row.Messages.Count - 1].Text;
+            // The row's messages are not in time order: the protobuf carries them as they
+            // come, so the last one is not the newest. The preview is the newest one's words
+            // - picking the last wrote an old line under the newest date ("mostra messaggi
+            // vecchi nell'anteprima").
+            HistoryMessage latest = null;
+            for (int j = 0; j < row.Messages.Count; j++)
+            {
+                HistoryMessage one = row.Messages[j];
+                if (one == null) continue;
+                if (latest == null || one.Timestamp > latest.Timestamp) latest = one;
+            }
+            if (latest != null) message.Text = latest.Text;
 
             // The list is only touched when the row would say something new. The refresh runs
             // every thirty seconds, and re-applying a row that has not moved re-raises every

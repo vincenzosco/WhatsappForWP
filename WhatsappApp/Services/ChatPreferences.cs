@@ -24,6 +24,13 @@ namespace WhatsappApp.Services
 
         [DataMember]
         public bool Hidden { get; set; }
+
+        /// <summary>
+        /// WhatsApp's own archived flag, read from the conversation list. The server is the
+        /// only one who knows it: archiving is a decision of the account, not of this phone.
+        /// </summary>
+        [DataMember]
+        public bool Archived { get; set; }
     }
 
     /// <summary>The on-disk file: a single field, the list of decisions.</summary>
@@ -128,7 +135,7 @@ namespace WhatsappApp.Services
         public static bool IsHidden(string chatId)
         {
             var entry = Find(chatId);
-            return entry != null && entry.Hidden;
+            return entry != null && (entry.Hidden || entry.Archived);
         }
 
         public static void SetPinned(string chatId, bool pinned)
@@ -180,6 +187,7 @@ namespace WhatsappApp.Services
                 into.Pinned = into.Pinned || entry.Pinned;
                 into.Muted = into.Muted || entry.Muted;
                 into.Hidden = into.Hidden || entry.Hidden;
+                into.Archived = into.Archived || entry.Archived;
             }
 
             Known.Remove(from);
@@ -187,12 +195,32 @@ namespace WhatsappApp.Services
             Save();
         }
 
-        /// <summary>The chat returns to the list. Pin and mute stay as they were.</summary>
+        /// <summary>
+        /// The chat returns to the list. Pin and mute stay as they were. Both a local
+        /// deletion and the server's archive are undone: a new message brings the chat back,
+        /// which is what WhatsApp does.
+        /// </summary>
         public static void Reveal(string chatId)
         {
             var entry = Find(chatId);
-            if (entry == null || !entry.Hidden) return;
+            if (entry == null || (!entry.Hidden && !entry.Archived)) return;
             entry.Hidden = false;
+            entry.Archived = false;
+            Forget(chatId, entry);
+            Save();
+        }
+
+        /// <summary>
+        /// WhatsApp's own archived flag, read from the conversation list the server sends.
+        /// The chat stays out of the list until the server says it is not archived any more
+        /// or a new message brings it back.
+        /// </summary>
+        public static void SetArchived(string chatId, bool archived)
+        {
+            var entry = EntryFor(chatId);
+            if (entry == null) return;
+            if (entry.Archived == archived) return;
+            entry.Archived = archived;
             Forget(chatId, entry);
             Save();
         }
