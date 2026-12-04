@@ -128,6 +128,9 @@ memoria che tiene il progetto in avanti senza tornare indietro.
 
 ## Bug aperti ora
 
+Ultima consegna: **1.3.12.92** (XAP ARM Release + `Aggiorna-WhatsApp.cmd` sul desktop).
+I tre fix sotto sono nel build; da verificare sul telefono.
+
 1. **Anteprime non aggiornate** — la riga mostra un messaggio vecchio. Causa
    radice: la preview veniva copiata dal row nativo (che indietreggia sui messaggi
    live). **Corretto**: `ApplyChat` rileva la preview dalla conversazione
